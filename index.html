@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Công Nợ - Premium Edition</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Boxicons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    
+    <!-- Choices.css -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Prevent Dark Mode FOUC -->
+    <script>
+        const storedTheme = localStorage.getItem('theme');
+        if (storedTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
+</head>
+<body>
+    <!-- Privacy Lock Screen -->
+    <div id="login-screen" style="position: fixed; inset: 0; background: var(--bg-color); z-index: 999999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.3s ease;">
+        <div class="card" style="width: 90%; max-width: 400px; text-align: center; padding: 40px 24px;">
+            <i class='bx bx-lock-alt' style="font-size: 4rem; color: var(--primary); margin-bottom: 16px;"></i>
+            <h2 style="margin-bottom: 8px;">Nhập Mật Khẩu</h2>
+            <p style="color: #666; margin-bottom: 24px; font-size: 0.95rem;">Hệ thống Quản Lý Công Nợ Yêu Cầu Bảo Mật</p>
+            <div style="margin-bottom: 16px;">
+                <input type="password" id="login-pwd" style="text-align: center; font-size: 1.5rem; letter-spacing: 8px; width: 100%; border-radius: 8px; border: 2px solid var(--border); padding: 12px; background-color: var(--input-bg); color: var(--dark);" placeholder="****" autofocus>
+            </div>
+            <button class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 1.1rem; padding: 12px;" onclick="checkLogin()">Mở Khóa Hệ Thống</button>
+            <p id="login-error" style="color: var(--danger); margin-top: 16px; display: none; margin-bottom: 0; font-weight: 500;">Sai mật khẩu! Vui lòng thử lại.</p>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class='bx bx-wallet'></i> DebtTracker</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-target="tab-khachhang">
+                    <i class='bx bxs-group'></i> Khách hàng
+                </button>
+                <button class="nav-btn" data-target="tab-nhacungcap">
+                    <i class='bx bxs-contact'></i> Nhà cung cấp
+                </button>
+                <button class="nav-btn" data-target="tab-hanghoa">
+                    <i class='bx bxs-box'></i> Hàng hóa
+                </button>
+                <button class="nav-btn" data-target="tab-nhaplieu">
+                    <i class='bx bxs-edit-alt'></i> Nhập liệu
+                </button>
+                <button class="nav-btn" data-target="tab-congno">
+                    <i class='bx bxs-bar-chart-alt-2'></i> Chi tiết Công nợ
+                </button>
+            </nav>
+            <div style="margin-left: auto; padding: 0 24px;">
+                <button class="nav-btn" id="btn-theme-toggle" style="border: 1px solid var(--border); justify-content: center;">
+                    <i class='bx bx-moon'></i> <span id="theme-icon-text">Giao diện tối</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Tab: Khách Hàng -->
+            <section id="tab-khachhang" class="tab-pane active">
+                <header class="section-header">
+                    <h1>Bảng Tổng Hợp Bao Quát (Khách hàng)</h1>
+                    <p>Báo cáo tự động cập nhật từ hệ thống nhập liệu. Không thể mỉnh sửa trực tiếp tại đây.</p>
+                </header>
+
+                <div class="card mb-4" style="padding: 16px;">
+                    <div style="display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap;">
+                        <div class="form-group" style="flex: 1; min-width: 200px;">
+                            <label>Từ ngày</label>
+                            <input type="date" id="kh-filter-from">
+                        </div>
+                        <div class="form-group" style="flex: 1; min-width: 200px;">
+                            <label>Đến ngày</label>
+                            <input type="date" id="kh-filter-to">
+                        </div>
+                        <button class="btn btn-primary" onclick="renderCustomers()" style="height: 42px;"><i class='bx bx-filter-alt'></i> Lọc Bảng Chốt Nợ</button>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h3 style="margin: 0; font-size: 1.1rem;">Dữ Liệu Báo Cáo</h3>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn" style="background-color: var(--light-gray); color: var(--dark); padding: 6px 12px;" onclick="printTable('table-khachhang', 'Báo Cáo Tổng Hợp Bao Quát')"><i class='bx bx-printer'></i> In</button>
+                            <button class="btn btn-success" style="padding: 6px 12px; background-color: #10b981;" onclick="exportToExcel('table-khachhang', 'Bao_Cao_Khach_Hang')"><i class='bx bxs-file-export'></i> Xuất Excel</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table" id="table-khachhang">
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>NHÀ CUNG CẤP</th>
+                                    <th>ĐIỆN THOẠI</th>
+                                    <th>ĐỊA CHỈ</th>
+                                    <th>GHI CHÚ</th>
+                                    <th>NỢ ĐẦU KỲ</th>
+                                    <th>MUA HÀNG</th>
+                                    <th>TRẢ NỢ</th>
+                                    <th>NỢ CUỐI KỲ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Nhà Cung Cấp -->
+            <section id="tab-nhacungcap" class="tab-pane">
+                <header class="section-header">
+                    <h1>Quản lý Nhà Cung Cấp / Khách Hàng</h1>
+                    <p>Đăng ký đối tác mới và khai báo nợ quỹ tồn đọng trước khi nhập liệu.</p>
+                </header>
+
+                <div class="card mb-4" id="card-add-customer">
+                    <form id="form-khachhang" class="form-grid">
+                        <div class="form-row-multi">
+                            <div class="form-group">
+                                <label>Nhà Cung Cấp / Khách hàng (*)</label>
+                                <input type="text" id="kh-name" required placeholder="Nhập tên...">
+                            </div>
+                            <div class="form-group">
+                                <label>Số điện thoại</label>
+                                <input type="tel" id="kh-phone" placeholder="Nhập số ĐT...">
+                            </div>
+                            <div class="form-group">
+                                <label>Nợ Đầu Kỳ</label>
+                                <input type="text" id="kh-opening" value="0">
+                            </div>
+                        </div>
+                        <div class="form-row-multi" style="grid-template-columns: 1fr 1fr;">
+                            <div class="form-group">
+                                <label>Địa chỉ</label>
+                                <input type="text" id="kh-address" placeholder="Nhập địa chỉ...">
+                            </div>
+                            <div class="form-group">
+                                <label>Ghi chú</label>
+                                <input type="text" id="kh-notes" placeholder="Tùy chọn...">
+                            </div>
+                        </div>
+                        <div class="form-group action-group mt-2">
+                            <button type="submit" class="btn btn-primary"><i class='bx bx-save'></i> Lưu thông tin khách hàng</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card mt-4">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h3 style="margin: 0; font-size: 1.1rem;">Danh Sách Đối Tác</h3>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn" style="background-color: var(--light-gray); color: var(--dark); padding: 6px 12px;" onclick="printTable('table-nhacungcap', 'Danh Sách Nhà Cung Cấp / Khách Hàng')"><i class='bx bx-printer'></i> In</button>
+                            <button class="btn btn-success" style="padding: 6px 12px; background-color: #10b981;" onclick="exportToExcel('table-nhacungcap', 'Danh_Sach_Doi_Tac')"><i class='bx bxs-file-export'></i> Xuất Excel</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table" id="table-nhacungcap">
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>TÊN KHÁCH HÀNG / NCC</th>
+                                    <th>ĐIỆN THOẠI</th>
+                                    <th>ĐỊA CHỈ</th>
+                                    <th>GHI CHÚ</th>
+                                    <th>NỢ ĐẦU KỲ GỐC</th>
+                                    <th>THAO TÁC</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Hàng Hóa -->
+            <section id="tab-hanghoa" class="tab-pane">
+                <header class="section-header">
+                    <h1>Danh sách Hàng hóa</h1>
+                    <p>Quản lý thông tin và đơn giá các mặt hàng. Nhập liệu dạng bảng nhanh.</p>
+                </header>
+
+                <div class="card mb-4" style="padding: 0; overflow: visible;">
+                    <form id="form-hanghoa">
+                        <table class="table" style="margin-bottom: 0;">
+                            <thead style="background-color: var(--light-gray);">
+                                <tr>
+                                    <th style="min-width: 300px;">Tên sản phẩm (*)</th>
+                                    <th>Đơn vị tính (*)</th>
+                                    <th>Đơn giá mặc định (*)</th>
+                                    <th style="width: 120px;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="vertical-align: top;"><input type="text" id="hh-name" required placeholder="Ví dụ: Thép cuộn..."></td>
+                                    <td style="vertical-align: top;"><input type="text" id="hh-unit" required placeholder="Cuộn, Kg, Cây..."></td>
+                                    <td style="vertical-align: top;"><input type="text" id="hh-price" required placeholder="0"></td>
+                                    <td style="vertical-align: top;">
+                                        <button type="submit" class="btn btn-primary" style="width: 100%;"><i class='bx bx-plus'></i> Thêm</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </form>
+                </div>
+
+                <div class="card mt-4">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h3 style="margin: 0; font-size: 1.1rem;">Kho Hàng Hóa</h3>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn" style="background-color: var(--light-gray); color: var(--dark); padding: 6px 12px;" onclick="printTable('table-hanghoa', 'Danh Sách Hàng Hóa')"><i class='bx bx-printer'></i> In</button>
+                            <button class="btn btn-success" style="padding: 6px 12px; background-color: #10b981;" onclick="exportToExcel('table-hanghoa', 'Danh_Sach_Hang_Hoa')"><i class='bx bxs-file-export'></i> Xuất Excel</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table" id="table-hanghoa">
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Tên Sản Phẩm</th>
+                                    <th>Đơn Vị Tính</th>
+                                    <th>Đơn Giá</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Nhập Liệu -->
+            <section id="tab-nhaplieu" class="tab-pane">
+                <header class="section-header">
+                    <h1>Nhập liệu Giao dịch Chính</h1>
+                    <p>Ghi nhận các luồng thanh toán hàng hóa. Việc khai báo thành viên mới đã được chuyển sang mục Nhà Cung Cấp.</p>
+                </header>
+
+                <div class="card mb-4" id="card-nhaplieu">
+                    <form id="form-nhaplieu" class="form-grid">
+                        <div class="form-row-multi" style="grid-template-columns: 1fr 1.5fr 3fr;">
+                            <div class="form-group">
+                                <label>Số chứng từ <span class="text-red">*</span></label>
+                                <input type="text" id="nl-soct" required placeholder="Ví dụ: HD001">
+                            </div>
+                            <div class="form-group">
+                                <label>Ngày giao dịch <span class="text-red">*</span></label>
+                                <input type="date" id="nl-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Nhà cung cấp / Khách hàng <span class="text-red">*</span></label>
+                                <select id="nl-customer" required>
+                                    <option value="">Chọn đối tác...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row-multi" style="grid-template-columns: 3fr 1fr 1fr;">
+                            <div class="form-group">
+                                <label>Sản phẩm hàng hóa</label>
+                                <select id="nl-product">
+                                    <option value="">Đang tải...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>ĐVT</label>
+                                <input type="text" id="nl-unit" readonly class="readonly-input" style="background-color: var(--light-gray);">
+                            </div>
+                            <div class="form-group">
+                                <label>Đơn giá</label>
+                                <input type="text" id="nl-price" readonly class="readonly-input" style="background-color: var(--light-gray);">
+                            </div>
+                        </div>
+
+                        <div class="form-row-multi" style="grid-template-columns: 1fr 1.5fr 1.5fr 2fr;">
+                            <div class="form-group">
+                                <label>Số lượng</label>
+                                <input type="number" id="nl-qty" min="0" step="0.01" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Thành tiền MUA</label>
+                                <input type="text" id="nl-total" readonly class="readonly-input text-blue text-bold" style="background-color: rgba(67, 97, 238, 0.1);">
+                            </div>
+                            <div class="form-group">
+                                <label>Thành tiền TRẢ</label>
+                                <input type="text" id="nl-paid" value="0" class="text-green text-bold">
+                            </div>
+                            <div class="form-group">
+                                <label>Ghi chú</label>
+                                <input type="text" id="nl-notes" placeholder="Tùy chọn...">
+                            </div>
+                        </div>
+
+                        <div class="form-group action-group mt-3" style="justify-content: flex-end;">
+                            <button type="submit" class="btn btn-success" style="padding: 12px 32px; font-weight: bold; font-size: 1.1rem;"><i class='bx bx-check-double'></i> Lưu Giao Dịch</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Bảng Lịch sử Nhập liệu bao quát -->
+                <div class="card mt-4">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h3 style="margin: 0;">Lịch sử Nhập liệu</h3>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn" style="background-color: var(--light-gray); color: var(--dark); padding: 6px 12px;" onclick="printTable('table-nhaplieu-history', 'Sổ Nhật Ký Nhập Liệu Chung')"><i class='bx bx-printer'></i> In</button>
+                            <button class="btn btn-success" style="padding: 6px 12px; background-color: #10b981;" onclick="exportToExcel('table-nhaplieu-history', 'Nhat_Ky_Nhap_Lieu')"><i class='bx bxs-file-export'></i> Xuất Excel</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table" id="table-nhaplieu-history">
+                            <thead style="background-color: var(--light-gray);">
+                                <tr>
+                                    <th>SỐ C.TỪ</th>
+                                    <th>NGÀY</th>
+                                    <th>NHÀ CUNG CẤP</th>
+                                    <th>TÊN HÀNG</th>
+                                    <th>ĐVT</th>
+                                    <th>SỐ LƯỢNG</th>
+                                    <th>ĐƠN GIÁ</th>
+                                    <th>TH.TIỀN MUA</th>
+                                    <th>TH.TIỀN TRẢ</th>
+                                    <th>GHI CHÚ</th>
+                                    <th>THAO TÁC</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Lịch sử rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Chi Tiết Công Nợ -->
+            <section id="tab-congno" class="tab-pane">
+                <header class="section-header">
+                    <h1>Tra Cứu Chi Tiết Công Nợ</h1>
+                    <p>Theo dõi lịch sử mua hàng cá nhân hóa &amp; tổng nợ cuối kỳ</p>
+                </header>
+
+                <div class="card mb-4" style="background: linear-gradient(135deg, var(--primary), #818cf8); border: none; box-shadow: 0 10px 15px -3px rgba(67, 97, 238, 0.3);">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+                        <i class='bx bx-search-alt' style="color: white; font-size: 1.5rem;"></i>
+                        <h3 style="color: white; margin: 0;">Thiết lập Bộ lọc Tra cứu</h3>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 20px; align-items: end;">
+                        <div class="form-group" style="margin: 0;">
+                            <label style="color: rgba(255,255,255,0.9); font-weight: 500;">Chọn Khách hàng / Đối tác</label>
+                            <select id="cn-customer">
+                                <option value="">Chọn khách hàng...</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label style="color: rgba(255,255,255,0.9); font-weight: 500;">Từ ngày</label>
+                            <input type="date" id="cn-from-date" style="border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label style="color: rgba(255,255,255,0.9); font-weight: 500;">Đến ngày</label>
+                            <input type="date" id="cn-to-date" style="border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Area (hidden by default until a client is selected) -->
+                <div class="card mt-4" id="cn-results" style="display: none;">
+                    
+                    <div class="table-responsive" style="margin-bottom: 24px;">
+                        <table class="table" style="border: 2px solid var(--border);">
+                            <thead style="background-color: var(--light-gray);">
+                                <tr>
+                                    <th style="text-align: center; font-size: 1rem;">Nợ Đầu Kỳ</th>
+                                    <th style="text-align: center; font-size: 1rem;">Tổng Mua Hàng</th>
+                                    <th style="text-align: center; font-size: 1rem;">Đã Thanh Toán</th>
+                                    <th style="text-align: center; font-size: 1rem; color: var(--danger);">Nợ Cuối Kỳ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center; font-size: 1.25rem;" class="text-blue"><strong id="stat-opening-debt">0</strong></td>
+                                    <td style="text-align: center; font-size: 1.25rem;" class="text-blue"><strong id="stat-total-bought">0</strong></td>
+                                    <td style="text-align: center; font-size: 1.25rem;" class="text-green"><strong id="stat-total-paid">0</strong></td>
+                                    <td style="text-align: center; font-size: 1.25rem; background-color: #fef2f2;" class="text-red"><strong id="stat-total-debt">0</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; margin-bottom: 12px;">
+                        <h3 style="margin: 0;">Lịch sử giao dịch</h3>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn" style="background-color: var(--light-gray); color: var(--dark); padding: 6px 12px;" onclick="printTable('table-congno', 'Chi Tiết Giao Dịch Công Nợ')"><i class='bx bx-printer'></i> In</button>
+                            <button class="btn btn-success" style="padding: 6px 12px; background-color: #10b981;" onclick="exportToExcel('table-congno', 'Chi_Tiet_Giao_Dich')"><i class='bx bxs-file-export'></i> Xuất Excel</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table" id="table-congno">
+                            <thead style="background-color: var(--light-gray);">
+                                <tr>
+                                    <th>SỐ CHỨNG TỪ</th>
+                                    <th>NGÀY</th>
+                                    <th>NHÀ CUNG CẤP</th>
+                                    <th>TÊN HÀNG</th>
+                                    <th>ĐƠN VỊ TÍNH</th>
+                                    <th>SỐ LƯỢNG</th>
+                                    <th>ĐƠN GIÁ</th>
+                                    <th>THÀNH TIỀN MUA</th>
+                                    <th>THÀNH TIỀN TRẢ</th>
+                                    <th>GHI CHÚ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Edit Customer Modal -->
+    <div id="edit-customer-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;">
+        <div class="card" style="width: 90%; max-width: 500px; padding: 24px; margin: auto; max-height: 90vh; overflow-y: auto;">
+            <h3>Sửa Thông Tin Khách Hàng</h3>
+            <input type="hidden" id="edit-kh-id">
+            <div class="form-group mt-3">
+                <label>Tên Khách Hàng / Nhà Cung Cấp</label>
+                <input type="text" id="edit-kh-name" required>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Số Điện Thoại</label>
+                    <input type="text" id="edit-kh-phone">
+                </div>
+                <div class="form-group">
+                    <label>Nợ Đầu Kỳ</label>
+                    <input type="text" id="edit-kh-opening">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Địa Chỉ</label>
+                <input type="text" id="edit-kh-address">
+            </div>
+            <div class="form-group">
+                <label>Ghi Chú</label>
+                <input type="text" id="edit-kh-notes">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="btn btn-primary" onclick="saveCustomerEdit(event)"><i class='bx bx-save'></i> Lưu thay đổi</button>
+                <button class="btn" style="background-color: var(--light-gray); color: var(--dark);" onclick="document.getElementById('edit-customer-modal').style.display='none'">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div id="edit-product-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;">
+        <div class="card" style="width: 90%; max-width: 500px; padding: 24px; margin: auto; max-height: 90vh; overflow-y: auto;">
+            <h3>Sửa Thông Tin Sản Phẩm</h3>
+            <input type="hidden" id="edit-hh-id">
+            <div class="form-group mt-3">
+                <label>Tên Sản Phẩm (*)</label>
+                <input type="text" id="edit-hh-name" required>
+            </div>
+            <div class="form-group">
+                <label>Đơn Vị Tính (*)</label>
+                <input type="text" id="edit-hh-unit" required>
+            </div>
+            <div class="form-group">
+                <label>Đơn Giá (*)</label>
+                <input type="text" id="edit-hh-price" required>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="btn btn-primary" onclick="saveProductEdit()"><i class='bx bx-save'></i> Lưu thay đổi</button>
+                <button class="btn" style="background-color: var(--light-gray); color: var(--dark);" onclick="document.getElementById('edit-product-modal').style.display='none'">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thư viện SheetJS (Excel Export) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <!-- Choises.js -->
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

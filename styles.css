@@ -1,0 +1,465 @@
+/* Google Fonts */
+:root {
+    --primary: #4361ee;
+    --primary-hover: #3a56d4;
+    --success: #10b981;
+    --success-hover: #059669;
+    --danger: #ef4444;
+    --dark: #0f172a;
+    --gray: #64748b;
+    --light-gray: #f1f5f9;
+    --border: #e2e8f0;
+    --bg-color: #f8fafc;
+    --card-bg: #ffffff;
+    --input-bg: #ffffff;
+    --danger-light: #fef2f2;
+    --danger-border: #fecaca;
+    --table-header-bg: var(--light-gray);
+    --transition: all 0.3s ease;
+}
+
+[data-theme="dark"] {
+    --primary: #6366f1;
+    --primary-hover: #4f46e5;
+    --dark: #f8fafc;
+    --gray: #94a3b8;
+    --light-gray: #1e293b;
+    --border: #334155;
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --input-bg: #0f172a;
+    --danger-light: rgba(239, 68, 68, 0.15);
+    --danger-border: rgba(239, 68, 68, 0.3);
+    --table-header-bg: #1e293b;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--dark);
+    min-height: 100vh;
+}
+
+/* Layout */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Header / Top Navigation */
+.sidebar {
+    width: 100%;
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.sidebar-header {
+    padding: 0 24px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+}
+
+.sidebar-header h2 {
+    font-size: 1.25rem;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+}
+
+.sidebar-nav {
+    padding: 0 16px;
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    flex-wrap: wrap; /* allow wrapping on smaller screens */
+}
+
+.nav-btn {
+    background: transparent;
+    border: none;
+    padding: 12px 16px;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--gray);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: var(--transition);
+}
+
+.nav-btn i {
+    font-size: 1.25rem;
+}
+
+.nav-btn:hover {
+    background-color: var(--light-gray);
+    color: var(--dark);
+}
+
+.nav-btn.active {
+    background-color: var(--primary);
+    color: white;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    padding: 32px;
+    overflow-y: auto;
+}
+
+.section-header {
+    margin-bottom: 24px;
+}
+
+.section-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.section-header p {
+    color: var(--gray);
+    font-size: 0.95rem;
+}
+
+.tab-pane {
+    display: none;
+    animation: fadeIn 0.4s;
+}
+
+.tab-pane.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards */
+.card {
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    border: 1px solid var(--border);
+}
+
+.mt-4 { margin-top: 24px; }
+.mt-2 { margin-top: 12px; }
+.mb-2 { margin-bottom: 12px; }
+
+/* Forms */
+.form-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+input[type="text"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+select {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: var(--transition);
+    outline: none;
+    width: 100%;
+    background-color: var(--input-bg);
+    color: var(--dark);
+}
+
+/* Hide Spinners for number inputs */
+input[type=number] {
+    -moz-appearance: textfield;
+}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+}
+
+.readonly-input {
+    background-color: var(--light-gray);
+    color: var(--gray);
+    cursor: not-allowed;
+}
+
+.total-highlight {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 1.1rem;
+}
+
+.divider {
+    height: 1px;
+    background-color: var(--border);
+    margin: 8px 0;
+}
+
+.form-row-multi {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+}
+
+/* Buttons */
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    color: white;
+}
+.btn-primary:hover { background-color: var(--primary-hover); }
+
+.btn-success {
+    background-color: var(--success);
+    color: white;
+}
+.btn-success:hover { background-color: var(--success-hover); }
+
+.btn-danger-sm {
+    background-color: #fee2e2;
+    color: var(--danger);
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    border-radius: 6px;
+}
+.btn-danger-sm:hover { background-color: #fecaca; }
+
+/* Tables */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th, .table td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.table th {
+    background-color: var(--table-header-bg);
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.table td {
+    font-size: 0.95rem;
+    vertical-align: middle;
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+/* Summary Cards (Dashboard in Cong No) */
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background-color: var(--light-gray);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.stat-card-danger {
+    background-color: var(--danger-light);
+    border-color: var(--danger-border);
+}
+
+.stat-title {
+    font-size: 0.85rem;
+    color: var(--gray);
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.text-blue { color: var(--primary); }
+.text-green { color: var(--success); }
+.text-red { color: var(--danger); }
+
+/* Choices overrides */
+.choices__inner {
+    border-radius: 8px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--input-bg) !important;
+}
+.choices[data-type*="select-one"] .choices__input {
+    background-color: var(--input-bg);
+    color: var(--dark);
+}
+.choices__list--dropdown {
+    background-color: var(--card-bg) !important;
+    border-color: var(--border) !important;
+    color: var(--dark);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15) !important;
+    border-radius: 8px !important;
+    padding: 0 !important;
+    margin-top: 4px;
+    z-index: 1000; /* Ensure it stays above form inputs */
+}
+.choices__list--dropdown .choices__item {
+    padding: 12px 16px !important;
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--border);
+}
+.choices__list--dropdown .choices__item--selectable.is-highlighted {
+    background-color: var(--primary) !important;
+    color: white !important;
+}
+
+/* Print Utilities */
+@media print {
+    /* Hide non-printable elements */
+    .sidebar, 
+    header.section-header, 
+    #btn-theme-toggle, 
+    .btn, 
+    .action-group, 
+    form, 
+    .card > div[style*="display: flex;"] {
+        display: none !important;
+    }
+
+    /* Reset layout for printing */
+    .app-container {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .main-content {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+    }
+
+    /* Only show the focused tab pane being printed */
+    .tab-pane {
+        display: none !important;
+    }
+
+    .tab-pane.print-focus {
+        display: block !important;
+    }
+
+    /* Force light colors to avoid printing a black void */
+    body {
+        background-color: white !important;
+        color: black !important;
+        font-size: 11pt !important; /* Scale down fonts to fit paper */
+    }
+
+    /* Print page geometry */
+    @page {
+        size: landscape; /* Force wide paper orientation for 10-column tables */
+        margin: 10mm;
+    }
+
+    .table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: auto !important; /* Let browser squeeze columns naturally */
+        word-wrap: break-word !important; 
+    }
+
+    .table th, .table td {
+        border: 1px solid #000 !important;
+        color: #000 !important;
+        padding: 6px 8px !important; /* Shrink padding slightly */
+    }
+
+    .table thead {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* Hide dark mode overrides when printing */
+    [data-theme="dark"] body {
+        background-color: white !important;
+        color: black !important;
+    }
+    [data-theme="dark"] .table th, 
+    [data-theme="dark"] .table td {
+        border: 1px solid #000 !important;
+        color: #000 !important;
+    }
+}
